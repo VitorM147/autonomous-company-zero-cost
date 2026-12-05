@@ -32,6 +32,7 @@ jobs:
           --health-retries 20
     env:
       DATABASE_URL: postgresql+psycopg://company:company@localhost:5432/companyos_test
+      COMPANY_OS_DEV_MODE: "1"
       COMPANY_OS_PROVIDER_MODE: mock
       COMPANY_OS_WORKER: "0"
       COMPANY_OS_OWNER_TOKEN: test-owner-token

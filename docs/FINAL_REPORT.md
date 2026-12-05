@@ -86,7 +86,7 @@ O modo assinatura precisa do binário e do login no mesmo usuário que roda o mo
 
 ## Como operar
 
-`RUNBOOK.md`. Resumo: `./scripts/start.sh`, abrir http://127.0.0.1:8741 , token do exemplo `local-owner-token`.
+`RUNBOOK.md`. Resumo da época: `./scripts/start.sh` e abrir http://127.0.0.1:8741 . O token de exemplo `local-owner-token` foi removido; o processo agora recusa placeholder. Gere `.env` com `python3 scripts/generate_env.py`.
 
 ## Push para o GitHub
 

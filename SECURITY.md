@@ -14,6 +14,8 @@ A rota `POST /api/governance/financial-rules` responde 403 para qualquer um, inc
 
 Não commitar `.env`, `auth.json`, chave, cookie ou dump com dado de cliente. O `.gitignore` cobre o óbvio. Backup não copia `.env` salvo `--include-env`, e essa cópia fica em `backups/`, também ignorada.
 
+Não há segredo padrão utilizável. `COMPANY_OS_OWNER_TOKEN` e a senha em `DATABASE_URL` são obrigatórios. Token com menos de 24 caracteres, placeholder (`local-owner-token`, `test-owner-token`, texto do `.env.example`) ou senha `company` impedem a subida. A exceção é `COMPANY_OS_DEV_MODE=1`, só para a suíte de testes. O compose exige `${POSTGRES_PASSWORD:?}` e `${COMPANY_OS_OWNER_TOKEN:?}`. Gere os dois com `python3 scripts/generate_env.py` (`openssl rand -base64 32` também serve). Os scripts de backup leem a senha de dentro do container, não um valor fixo.
+
 O Postgres do compose escuta em `127.0.0.1:54329`. O escritório escuta em `127.0.0.1:8741`. Não publique essas portas no roteador.
 
 ## Texto de fora

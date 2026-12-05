@@ -19,8 +19,8 @@ if [ "$missing" -ne 0 ]; then
   exit 1
 fi
 if [ ! -f .env ]; then
-  cp .env.example .env
-  echo "Criei .env a partir de .env.example. Troque COMPANY_OS_OWNER_TOKEN antes de expor a máquina."
+  python3 scripts/generate_env.py
+  echo "Criei .env com senha e token aleatórios. Ele não entra no git."
 fi
 docker compose build
 echo "Imagem pronta. Próximo passo: ./scripts/start.sh"

@@ -7,7 +7,7 @@
 ./scripts/stop.sh     # para os containers e guarda o volume
 ```
 
-Escritório: http://127.0.0.1:8741 . Banco: `127.0.0.1:54329`, usuário `company`, banco `companyos`.
+Escritório: http://127.0.0.1:8741 . Banco: `127.0.0.1:54329`, usuário `company`, banco `companyos`. A senha é `POSTGRES_PASSWORD` no `.env`, gerada por `python3 scripts/generate_env.py`. O compose não sobe se essa variável ou `COMPANY_OS_OWNER_TOKEN` faltarem.
 
 O compose usa a rede do host Linux e escuta só em `127.0.0.1`. No Windows, use Docker Engine dentro do WSL. Se a porta 54329 ou 8741 estiver ocupada, pare o outro processo antes.
 
@@ -24,14 +24,20 @@ docker compose stop app
 No WSL, com o Postgres ainda no ar:
 
 ```bash
-export DATABASE_URL=postgresql+psycopg://company:company@127.0.0.1:54329/companyos
+set -a
+# shellcheck disable=SC1091
+source .env
+set +a
+export DATABASE_URL="postgresql+psycopg://company:${POSTGRES_PASSWORD}@127.0.0.1:54329/companyos"
 export COMPANY_OS_PROVIDER_MODE=subscription
 export COMPANY_OS_WORKER=1
-export COMPANY_OS_OWNER_TOKEN=local-owner-token
 export COMPANY_OS_HOST=127.0.0.1
+unset COMPANY_OS_DEV_MODE
 unset ANTHROPIC_API_KEY OPENAI_API_KEY CODEX_API_KEY XAI_API_KEY
 python3 -m company_os
 ```
+
+O token é o do `.env`. Não reuse `local-owner-token`: o processo recusa esse texto.
 
 Antes disso, uma vez, no mesmo usuário do WSL:
 

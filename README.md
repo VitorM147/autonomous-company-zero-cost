@@ -6,7 +6,7 @@ O container sobe em modo `mock`: a fila, a aprovação e o escritório funcionam
 
 ## O que está no ar
 
-[Escritório local](http://127.0.0.1:8741) quando `./scripts/start.sh` terminou. Token inicial do exemplo: `local-owner-token`. Troque no `.env` antes de qualquer acesso que não seja o seu loopback.
+[Escritório local](http://127.0.0.1:8741) quando `./scripts/start.sh` terminou. Não há token nem senha padrão. `python3 scripts/generate_env.py` escreve um `.env` com valores aleatórios. O processo recusa placeholder e senha conhecida, salvo `COMPANY_OS_DEV_MODE=1` na suíte de testes.
 
 ## Subir
 
@@ -26,7 +26,12 @@ Postgres em `127.0.0.1:54329`. Escritório em `127.0.0.1:8741`. Os dois escutam 
 
 ```bash
 python3 -m pip install -r requirements.txt
-# Postgres de teste em 127.0.0.1:54329, banco companyos_test
+# Postgres de teste em 127.0.0.1:54329, banco companyos_test, senha company.
+# COMPANY_OS_DEV_MODE=1 aceita esse banco e o token de teste. Não use isso no compose.
+export COMPANY_OS_DEV_MODE=1
+export COMPANY_OS_OWNER_TOKEN=test-owner-token
+export COMPANY_OS_PROVIDER_MODE=mock
+export DATABASE_URL=postgresql+psycopg://company:company@127.0.0.1:54329/companyos_test
 python3 -m pytest -q
 ```
 

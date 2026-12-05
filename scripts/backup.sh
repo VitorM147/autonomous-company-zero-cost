@@ -10,7 +10,7 @@ fi
 mkdir -p backups
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 sql="backups/companyos-${stamp}.sql"
-docker compose exec -T postgres pg_dump -h 127.0.0.1 -p 54329 -U company -d companyos > "$sql"
+"$(dirname "$0")/pg_exec.sh" pg_dump -h 127.0.0.1 -p 54329 -U company -d companyos > "$sql"
 manifest="backups/companyos-${stamp}.manifest.txt"
 {
   echo "stamp=$stamp"
