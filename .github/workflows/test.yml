@@ -32,6 +32,7 @@ jobs:
           --health-retries 20
     env:
       DATABASE_URL: postgresql+psycopg://company:company@localhost:5432/companyos_test
+      COMPANY_OS_DEV_MODE: "1"
       COMPANY_OS_PROVIDER_MODE: mock
       COMPANY_OS_WORKER: "0"
       COMPANY_OS_OWNER_TOKEN: test-owner-token
@@ -40,5 +41,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
+      - run: pip install --require-hashes -r requirements.txt
       - run: pytest -q
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          version=8.30.1
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          sudo install /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks detect --source . --config .gitleaks.toml --redact --verbose --exit-code 1

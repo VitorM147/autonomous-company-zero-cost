@@ -36,6 +36,41 @@ class ProviderResult:
     unit_label: str = "unspecified"
 
 
+SIMULATED_PREFIX = "[SIMULADO] "
+
+
+def simulated_text(text: str) -> str:
+    """Mark mock output so it cannot be read as a commercial deliverable."""
+    if text.startswith(SIMULATED_PREFIX):
+        return text
+    return SIMULATED_PREFIX + text
+
+
+def provider_status() -> dict:
+    """Public description of the active mode. Safe to show on /health and the login page."""
+    from company_os.config import settings as current
+
+    if current.provider_mode == "mock":
+        return {
+            "provider_mode": "mock",
+            "provider_mode_label": "simulado",
+            "simulated": True,
+            "provider_notice": (
+                "Modo simulado (mock). Nenhum modelo externo é chamado. "
+                "Texto marcado [SIMULADO] não é entrega comercial."
+            ),
+        }
+    return {
+        "provider_mode": "subscription",
+        "provider_mode_label": "assinatura",
+        "simulated": False,
+        "provider_notice": (
+            "Modo assinatura. O motor chama os CLIs já autenticados neste host. "
+            "Não usa chave de API."
+        ),
+    }
+
+
 @dataclass
 class MockProvider:
     name: str
@@ -55,9 +90,12 @@ class MockProvider:
         script = (task.payload or {}).get("script") or {"action": "complete"}
         action = script.get("action", "complete")
         if action == "delegate":
+            summary = script.get("summary") or (
+                f"Encaminhado para {script.get('to')}. Nenhum modelo externo foi chamado."
+            )
             return ProviderResult(
                 kind="delegate",
-                summary=script.get("summary") or f"Encaminhado para {script.get('to')}.",
+                summary=simulated_text(summary),
                 delegate_to=script["to"],
                 child_title=script.get("child_title") or task.title,
                 child_body=script.get("child_body") or task.body,
@@ -68,24 +106,31 @@ class MockProvider:
         if action == "fail":
             return ProviderResult(
                 kind="fail",
-                error=script.get("error") or "falha simulada",
-                summary="Falha registrada pelo provedor mock.",
+                error=simulated_text(script.get("error") or "falha simulada"),
+                summary=simulated_text("Falha registrada pelo provedor mock. Nenhum modelo externo foi chamado."),
                 units=1,
                 unit_label="mock_units",
             )
         if action == "quota":
             return ProviderResult(
                 kind="quota",
-                error="quota esgotada (mock)",
-                summary="Cota do provedor mock esgotada. Nenhum modelo externo foi chamado.",
+                error=simulated_text("quota esgotada (mock)"),
+                summary=simulated_text(
+                    "Cota do provedor mock esgotada. Nenhum modelo externo foi chamado."
+                ),
                 units=0,
                 unit_label="mock_units",
             )
         summary = script.get("summary") or (
             "Execução do provedor mock. Nenhum modelo externo foi chamado. "
-            "Este texto não é evidência de trabalho de um modelo."
+            "Este texto não é evidência de trabalho de um modelo nem entrega comercial."
         )
-        return ProviderResult(kind="complete", summary=summary, units=1, unit_label="mock_units")
+        return ProviderResult(
+            kind="complete",
+            summary=simulated_text(summary),
+            units=1,
+            unit_label="mock_units",
+        )
 
 
 def scrub_billing_env(env: dict[str, str], names: tuple[str, ...]) -> dict[str, str]:
@@ -179,26 +224,101 @@ class CodexCliProvider:
         )
 
 
+# Never forwarded to a subscription CLI. The parent process still has them.
+_SECRET_ENV = (
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "OPENAI_API_KEY",
+    "CODEX_API_KEY",
+    "XAI_API_KEY",
+    "COMPANY_OS_OWNER_TOKEN",
+    "POSTGRES_PASSWORD",
+    "DATABASE_URL",
+    "GH_TOKEN",
+    "GITHUB_TOKEN",
+)
+
+_QUOTA_PHRASES = (
+    "usage limit",
+    "rate limit",
+    "rate_limit",
+    "ratelimit",
+    "quota",
+    "too many requests",
+    "hit your limit",
+    "hit your usage",
+    "insufficient_quota",
+    "limit exceeded",
+)
+
+
+def _bounded_timeout(timeout: int) -> int:
+    from company_os.config import settings as current
+
+    try:
+        value = int(timeout)
+    except (TypeError, ValueError):
+        value = 1
+    if value < 1:
+        value = 1
+    ceiling = current.max_runtime_seconds if current.max_runtime_seconds > 0 else 900
+    return min(value, ceiling)
+
+
+def _child_env(env: dict[str, str]) -> dict[str, str]:
+    return {key: value for key, value in env.items() if key not in _SECRET_ENV}
+
+
+def _is_quota(output: str) -> bool:
+    lowered = output.lower()
+    return any(phrase in lowered for phrase in _QUOTA_PHRASES)
+
+
 def _run_cli(argv: list[str], env: dict[str, str], *, timeout: int, provider: str) -> ProviderResult:
+    # argv is a list. shell stays false so a prompt cannot become a command.
+    if not argv or any(not isinstance(item, str) or item == "" for item in argv):
+        raise ProviderUnavailable(f"{provider} recebeu um comando inválido.")
+    bounded = _bounded_timeout(timeout)
     try:
         completed = subprocess.run(
-            argv,
-            env=env,
+            list(argv),
+            env=_child_env(env),
             capture_output=True,
             text=True,
-            timeout=timeout,
+            timeout=bounded,
             check=False,
+            shell=False,
         )
-    except FileNotFoundError as exc:
-        raise ProviderUnavailable(f"{provider} não está instalado: {exc}") from exc
+    except FileNotFoundError:
+        raise ProviderUnavailable(
+            f"{provider} não está instalado ou não está no PATH."
+        ) from None
+    except PermissionError:
+        raise ProviderUnavailable(f"{provider} não pode ser executado.") from None
     except subprocess.TimeoutExpired:
-        return ProviderResult(kind="fail", error=f"{provider} excedeu {timeout}s", unit_label="cli")
+        return ProviderResult(
+            kind="fail",
+            error=f"{provider} excedeu {bounded}s",
+            summary=f"{provider} excedeu o tempo limite.",
+            unit_label="cli",
+        )
+    except OSError:
+        raise ProviderUnavailable(f"{provider} não pôde ser iniciado.") from None
     output = redact((completed.stdout or "") + "\n" + (completed.stderr or ""))
-    lowered = output.lower()
-    if "usage limit" in lowered or "rate limit" in lowered or "quota" in lowered:
-        return ProviderResult(kind="quota", error=output[-2000:], summary="Cota do CLI.", unit_label="cli")
+    if _is_quota(output):
+        return ProviderResult(
+            kind="quota",
+            error=output[-2000:],
+            summary="Cota do CLI. A tarefa volta para a fila sem contar como falha definitiva.",
+            unit_label="cli",
+        )
     if completed.returncode != 0:
-        return ProviderResult(kind="fail", error=output[-2000:], unit_label="cli")
+        return ProviderResult(
+            kind="fail",
+            error=output[-2000:],
+            summary="CLI terminou com erro.",
+            unit_label="cli",
+        )
     return ProviderResult(
         kind="complete",
         summary=output[-4000:] or f"{provider} terminou sem texto.",

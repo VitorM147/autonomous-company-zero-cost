@@ -5,7 +5,7 @@
   <h1>Escritório</h1>
   <p>Cada ficha mostra o último registro do banco para aquele agente. Se não houve execução, a ficha diz isso. Personagem andando, café ou conversa não existem aqui.</p>
   <form method="post" action="/operations" class="inline">
-    <input type="password" name="token" placeholder="token do presidente" required autocomplete="current-password">
+    <input type="hidden" name="csrf_token" value="{{ csrf_value() }}">
     {% if suspended %}
       <button name="value" value="running" type="submit">Retomar operação</button>
     {% else %}
@@ -13,7 +13,7 @@
     {% endif %}
   </form>
   <form method="post" action="/tick" class="inline">
-    <input type="password" name="token" placeholder="token do presidente" required autocomplete="current-password">
+    <input type="hidden" name="csrf_token" value="{{ csrf_value() }}">
     <button type="submit">Processar uma tarefa agora</button>
   </form>
 </section>
@@ -38,6 +38,7 @@
         <dd>
           {% if card.last_run %}
             {{ card.last_run.status }} via {{ card.last_run.provider }}
+            {% if card.last_run.provider == "mock" %}— saída simulada, não é entrega comercial{% endif %}
             ({{ card.last_run.units }} {{ card.last_run.unit_label }})
             {% if card.last_run.finished_at %}em {{ card.last_run.finished_at.strftime("%Y-%m-%d %H:%M UTC") }}{% endif %}
           {% else %}

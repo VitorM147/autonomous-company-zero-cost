@@ -41,6 +41,17 @@ a { color: var(--oxide); }
 }
 .pill.ok { color: var(--pine); }
 .pill.danger, button.danger { color: var(--oxide); }
+.banner {
+  margin: 0.8rem 1.25rem 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--brass);
+  background: #fff4df;
+  font-family: "Segoe UI", sans-serif;
+}
+.banner.simulated {
+  border-color: var(--oxide);
+  background: #fde8e4;
+}
 nav {
   display: flex;
   gap: 1rem;

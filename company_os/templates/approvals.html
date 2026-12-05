@@ -14,8 +14,8 @@
   <p>Canal: {{ item.channel or "nenhum" }}. Hash: <code>{{ item.materials.content_hash }}</code></p>
   {% if item.status == "pending" %}
   <form method="post" action="/approvals/{{ item.id }}" class="sheet">
+    <input type="hidden" name="csrf_token" value="{{ csrf_value() }}">
     <label>Nota <input name="note" maxlength="500"></label>
-    <label>Token do presidente <input type="password" name="token" required autocomplete="current-password"></label>
     <div class="buttons">
       <button name="decision" value="approve" type="submit">Aprovar</button>
       <button name="decision" value="reject" type="submit" class="danger">Recusar</button>

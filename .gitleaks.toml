@@ -1,0 +1,10 @@
+title = "company os"
+
+[extend]
+useDefault = true
+
+# The string below is a synthetic fixture committed in tests, not a credential.
+# It stays in history; the current test file uses a passphrase instead.
+[[allowlists]]
+description = "Fixture sintética de teste, não é segredo."
+regexes = ['''aB3dE5fG7hJ9kL2mN4pQ6rS8tU0vWx''']

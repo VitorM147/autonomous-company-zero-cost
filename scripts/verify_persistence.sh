@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 docker compose up -d postgres --wait
-docker compose exec -T postgres psql -h 127.0.0.1 -p 54329 -U company -d companyos -v ON_ERROR_STOP=1 <<'SQL'
+"$(dirname "$0")/pg_exec.sh" psql -h 127.0.0.1 -p 54329 -U company -d companyos -v ON_ERROR_STOP=1 <<'SQL'
 CREATE TABLE IF NOT EXISTS persist_probe (
   id integer primary key,
   note text not null
@@ -19,7 +19,7 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
   fi
   sleep 1
 done
-note="$(docker compose exec -T postgres psql -h 127.0.0.1 -p 54329 -U company -d companyos -tA -c "SELECT note FROM persist_probe WHERE id = 1;")"
+note="$("$(dirname "$0")/pg_exec.sh" psql -h 127.0.0.1 -p 54329 -U company -d companyos -tA -c "SELECT note FROM persist_probe WHERE id = 1;")"
 note="$(printf '%s' "$note" | tr -d '\r')"
 if [ "$note" != "sobreviveu ao restart" ]; then
   echo "FALHOU: nota lida='$note'"

@@ -7,11 +7,13 @@
 ./scripts/stop.sh     # para os containers e guarda o volume
 ```
 
-Escritório: http://127.0.0.1:8741 . Banco: `127.0.0.1:54329`, usuário `company`, banco `companyos`.
+Escritório: http://127.0.0.1:8741 . Banco: `127.0.0.1:54329`, usuário `company`, banco `companyos`. A senha é `POSTGRES_PASSWORD` no `.env`, gerada por `python3 scripts/generate_env.py`. O compose não sobe se essa variável ou `COMPANY_OS_OWNER_TOKEN` faltarem.
 
 O compose usa a rede do host Linux e escuta só em `127.0.0.1`. No Windows, use Docker Engine dentro do WSL. Se a porta 54329 ou 8741 estiver ocupada, pare o outro processo antes.
 
-O app do container está em modo `mock` e acorda a cada poucos segundos. Sem tarefa, não chama modelo.
+O app do container está em modo `mock` explícito. A página e o `GET /health` dizem `simulado`. Texto de provedor nesse modo começa com `[SIMULADO]` e não é entrega comercial. Sem `COMPANY_OS_PROVIDER_MODE=mock` ou `subscription`, o processo recusa subir. Sem tarefa, não chama modelo.
+
+`COMPANY_OS_WORKER=1` sobe um laço no mesmo processo. O intervalo é `COMPANY_OS_POLL_SECONDS` (padrão 5). O compose e o Dockerfile ligam esse laço. `0` deixa a fila parada até um `POST /tick`. Na parada do processo o laço termina e solta o lock. Um segundo processo não processa a fila enquanto o primeiro segura o lock do Postgres (`pg_try_advisory_lock`). `POST /tick` ainda pode correr ao lado: a tarefa é reservada com `FOR UPDATE SKIP LOCKED`, então os dois não pegam a mesma linha.
 
 ## Codex e Claude no host
 
@@ -24,14 +26,20 @@ docker compose stop app
 No WSL, com o Postgres ainda no ar:
 
 ```bash
-export DATABASE_URL=postgresql+psycopg://company:company@127.0.0.1:54329/companyos
+set -a
+# shellcheck disable=SC1091
+source .env
+set +a
+export DATABASE_URL="postgresql+psycopg://company:${POSTGRES_PASSWORD}@127.0.0.1:54329/companyos"
 export COMPANY_OS_PROVIDER_MODE=subscription
 export COMPANY_OS_WORKER=1
-export COMPANY_OS_OWNER_TOKEN=local-owner-token
 export COMPANY_OS_HOST=127.0.0.1
+unset COMPANY_OS_DEV_MODE
 unset ANTHROPIC_API_KEY OPENAI_API_KEY CODEX_API_KEY XAI_API_KEY
 python3 -m company_os
 ```
+
+O token é o do `.env`. Não reuse `local-owner-token`: o processo recusa esse texto.
 
 Antes disso, uma vez, no mesmo usuário do WSL:
 
@@ -68,9 +76,31 @@ Não há 24 horas sem pagar VPS e sem violar as restrições. Com o PC desligado
 
 Estratégia honesta: deixar o PC ligado quando houver fila, na tomada, com o WSL acordado. Se isso não for possível, a operação fica suspensa. Oracle Always Free não é o padrão: pede cartão, pode não ter capacidade e pode recolher instância ociosa. Não coloque `auth.json` lá.
 
+## Autenticação
+
+Abra http://127.0.0.1:8741/login e cole o `COMPANY_OS_OWNER_TOKEN` do `.env`. O cookie é HttpOnly e SameSite=Strict. No loopback HTTP ele não leva a marca Secure; ligue `COMPANY_OS_COOKIE_SECURE=1` só se houver HTTPS. Formulários do escritório mandam `csrf_token`. Sem esse campo, um POST que só tem o cookie responde 403.
+
+`GET /health` continua sem autenticação. As outras páginas redirecionam para `/login`. `GET /api/office` responde 401.
+
+O tick externo não precisa de cookie:
+
+```bash
+curl -sS -D- -o /dev/null -X POST http://127.0.0.1:8741/tick \
+  -H "Authorization: Bearer ${COMPANY_OS_OWNER_TOKEN}"
+```
+
+O campo antigo também vale:
+
+```bash
+curl -sS -D- -o /dev/null -X POST http://127.0.0.1:8741/tick \
+  -d "token=${COMPANY_OS_OWNER_TOKEN}"
+```
+
+Token certo: 303. Token errado ou ausente: 401.
+
 ## Suspensão
 
-No escritório, “Suspender operação” exige o token e impede novo tick de pegar tarefa. Não apaga o banco.
+No escritório, “Suspender operação” usa a sessão já aberta e impede novo tick de pegar tarefa. Não apaga o banco.
 
 ## Quando algo falhar
 

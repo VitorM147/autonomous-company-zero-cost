@@ -7,7 +7,7 @@ services:
     network_mode: host
     environment:
       POSTGRES_USER: company
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-company}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env. Rode python3 scripts/generate_env.py}
       POSTGRES_DB: companyos
     command: ["postgres", "-c", "listen_addresses=127.0.0.1", "-c", "port=54329"]
     volumes:
@@ -25,10 +25,11 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql+psycopg://company:${POSTGRES_PASSWORD:-company}@127.0.0.1:54329/companyos
-      COMPANY_OS_OWNER_TOKEN: ${COMPANY_OS_OWNER_TOKEN:-local-owner-token}
+      DATABASE_URL: postgresql+psycopg://company:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env. Rode python3 scripts/generate_env.py}@127.0.0.1:54329/companyos
+      COMPANY_OS_OWNER_TOKEN: ${COMPANY_OS_OWNER_TOKEN:?Defina COMPANY_OS_OWNER_TOKEN no .env. Rode python3 scripts/generate_env.py}
       COMPANY_OS_PROVIDER_MODE: mock
       COMPANY_OS_WORKER: "1"
+      COMPANY_OS_POLL_SECONDS: "5"
       COMPANY_OS_MAX_CONCURRENCY: "1"
       COMPANY_OS_HOST: 127.0.0.1
       COMPANY_OS_PORT: "8741"

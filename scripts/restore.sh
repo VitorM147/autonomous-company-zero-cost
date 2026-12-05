@@ -12,6 +12,6 @@ if [ "${CONFIRM:-}" != "yes" ]; then
   exit 1
 fi
 docker compose up -d postgres --wait
-docker compose exec -T postgres psql -h 127.0.0.1 -p 54329 -U company -d companyos -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
-docker compose exec -T postgres psql -h 127.0.0.1 -p 54329 -U company -d companyos < "$dump"
+"$(dirname "$0")/pg_exec.sh" psql -h 127.0.0.1 -p 54329 -U company -d companyos -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+"$(dirname "$0")/pg_exec.sh" psql -h 127.0.0.1 -p 54329 -U company -d companyos < "$dump"
 echo "Restaurado a partir de $dump. Suba o app de novo com ./scripts/start.sh"

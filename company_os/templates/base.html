@@ -14,7 +14,8 @@
       <p class="president">Presidente: {{ company.president }}. Autoridade final.</p>
     </div>
     <div class="meta">
-      <span class="pill">provedor: {{ provider_mode }}</span>
+      {% set mode = provider_status() %}
+      <span class="pill {% if mode.simulated %}danger{% else %}ok{% endif %}">provedor: {{ mode.provider_mode_label }} ({{ mode.provider_mode }})</span>
       <span class="pill">concorrência: {{ concurrency }}</span>
       {% if suspended %}<span class="pill danger">operação suspensa</span>{% else %}<span class="pill ok">operação ativa</span>{% endif %}
     </div>
@@ -26,7 +27,13 @@
     <a href="/pipeline">Pipeline</a>
     <a href="/usage">Caixa</a>
     <a href="/audit">Auditoria</a>
+    <form method="post" action="/logout" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_value() }}">
+      <button type="submit">Sair</button>
+    </form>
   </nav>
+  {% set mode = provider_status() %}
+  <p class="banner{% if mode.simulated %} simulated{% endif %}">{{ mode.provider_notice }}</p>
   <main>
     {% block body %}{% endblock %}
   </main>

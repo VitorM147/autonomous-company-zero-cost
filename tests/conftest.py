@@ -4,6 +4,7 @@ os.environ.setdefault(
     "DATABASE_URL",
     "postgresql+psycopg://company:company@127.0.0.1:54329/companyos_test",
 )
+os.environ.setdefault("COMPANY_OS_DEV_MODE", "1")
 os.environ.setdefault("COMPANY_OS_PROVIDER_MODE", "mock")
 os.environ.setdefault("COMPANY_OS_WORKER", "0")
 os.environ.setdefault("COMPANY_OS_OWNER_TOKEN", "test-owner-token")
