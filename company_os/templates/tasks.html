@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Tarefas{% endblock %}
+{% block body %}
+<h1>Tarefas</h1>
+<p>Verde segue sozinho. Amarelo espera autorização do canal. Vermelho espera o presidente, e uma edição depois da aprovação volta para a fila.</p>
+<form method="post" action="/tasks" class="sheet">
+  <label>Título <input name="title" required maxlength="240"></label>
+  <label>Corpo <textarea name="body" rows="4"></textarea></label>
+  <label>Ação
+    <select name="action_type">
+      {% for action in actions %}<option value="{{ action }}">{{ action }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Agente
+    <select name="assignee_id">
+      {% for agent in agents %}<option value="{{ agent.id }}">{{ agent.display_name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Projeto <input name="project_key" value="default"></label>
+  <label>Canal (amarelo) <input name="channel" placeholder="blog, github, instagram"></label>
+  <label class="check"><input type="checkbox" name="untrusted"> Conteúdo de web ou documento (não confiável)</label>
+  <label>Token do presidente <input type="password" name="token" required autocomplete="current-password"></label>
+  <button type="submit">Criar tarefa</button>
+</form>
+<table>
+  <thead><tr><th>Estado</th><th>Classe</th><th>Agente</th><th>Título</th><th>Projeto</th></tr></thead>
+  <tbody>
+    {% for task in tasks %}
+    <tr>
+      <td>{{ task.status }}</td>
+      <td>{{ task.approval_class }}</td>
+      <td>{{ task.assignee_id }}</td>
+      <td>{{ task.title }}{% if task.summary %}<br><small>{{ task.summary }}</small>{% endif %}</td>
+      <td>{{ task.project_key }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">Nenhuma tarefa registrada.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,18 @@
+id: squad_produto
+name: Squad de Produto
+leader_id: cto
+economic_goal: Entregar correção verificável no próprio estúdio, sem prometer receita que ainda não entrou.
+scope: Código, teste, Docker, backup e revisão de segurança deste repositório. Sem deploy público até autorização amarela.
+agent_ids:
+  - cto
+  - software_engineer
+  - devops_engineer
+  - qa_security_auditor
+tools:
+  - read_knowledge
+  - draft_document
+  - run_tests
+kpis: Testes executados de verdade; backup com comando de restauração; nenhuma chave no git.
+compute_budget: Concorrência 1, no máximo 2. Até 6 execuções de provedor por hora no estúdio inteiro. Sem chamada de modelo quando a fila está vazia.
+review_date: a definir pelo presidente depois da primeira semana com Codex e Claude Code autenticados
+closure_criteria: Fechar se o squad só produz plano sem teste, ou se a continuação exigir VPS, API paga ou crédito promocional.

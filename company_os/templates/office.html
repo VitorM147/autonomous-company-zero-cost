@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Escritório{% endblock %}
+{% block body %}
+<section class="intro">
+  <h1>Escritório</h1>
+  <p>Cada ficha mostra o último registro do banco para aquele agente. Se não houve execução, a ficha diz isso. Personagem andando, café ou conversa não existem aqui.</p>
+  <form method="post" action="/operations" class="inline">
+    <input type="password" name="token" placeholder="token do presidente" required autocomplete="current-password">
+    {% if suspended %}
+      <button name="value" value="running" type="submit">Retomar operação</button>
+    {% else %}
+      <button name="value" value="suspended" type="submit" class="danger">Suspender operação</button>
+    {% endif %}
+  </form>
+  <form method="post" action="/tick" class="inline">
+    <input type="password" name="token" placeholder="token do presidente" required autocomplete="current-password">
+    <button type="submit">Processar uma tarefa agora</button>
+  </form>
+</section>
+<section class="floor">
+  {% for card in cards %}
+  <article class="desk">
+    <header>
+      <h2>{{ card.agent.display_name }}</h2>
+      <p>{{ card.agent.role_title }}</p>
+    </header>
+    <dl>
+      <div><dt>Cadastro</dt><dd>{{ card.agent.status }}</dd></div>
+      <div><dt>Superior</dt><dd>{{ card.agent.superior_id or "presidente" }}</dd></div>
+      <div><dt>Provedor previsto</dt><dd>{{ card.agent.intended_provider }}</dd></div>
+      <div><dt>Autonomia</dt><dd>{{ card.agent.autonomy_level }} de 5</dd></div>
+      <div>
+        <dt>Tarefa aberta</dt>
+        <dd>{% if card.current %}{{ card.current.status }} — {{ card.current.title }}{% else %}nenhuma{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Última execução</dt>
+        <dd>
+          {% if card.last_run %}
+            {{ card.last_run.status }} via {{ card.last_run.provider }}
+            ({{ card.last_run.units }} {{ card.last_run.unit_label }})
+            {% if card.last_run.finished_at %}em {{ card.last_run.finished_at.strftime("%Y-%m-%d %H:%M UTC") }}{% endif %}
+          {% else %}
+            sem execução registrada
+          {% endif %}
+        </dd>
+      </div>
+    </dl>
+  </article>
+  {% endfor %}
+</section>
+<section>
+  <h2>Squads no banco</h2>
+  <ul class="plain">
+    {% for squad in squads %}
+    <li><strong>{{ squad.name }}</strong> — líder {{ squad.leader_id }}. {{ squad.economic_goal }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

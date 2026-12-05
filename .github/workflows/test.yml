@@ -1,0 +1,44 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+# Sem chamada de modelo, sem segredo e sem runner maior.
+# Repositório público: runner padrão não consome a franquia.
+# Repositório privado: entra na franquia incluída. Defina um orçamento
+# com parada em zero se houver cartão na conta.
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: company
+          POSTGRES_PASSWORD: company
+          POSTGRES_DB: companyos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U company -d companyos_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://company:company@localhost:5432/companyos_test
+      COMPANY_OS_PROVIDER_MODE: mock
+      COMPANY_OS_WORKER: "0"
+      COMPANY_OS_OWNER_TOKEN: test-owner-token
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -q

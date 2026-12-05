@@ -1,0 +1,19 @@
+id: squad_comercial
+name: Squad Comercial
+leader_id: cso
+economic_goal: Chegar a uma primeira venda recebida, ou recomendar o encerramento com o motivo escrito.
+scope: Pesquisa, rascunho de oferta e peça. Contato externo e publicação ficam amarelos. Dinheiro fica vermelho.
+agent_ids:
+  - cso
+  - market_researcher
+  - sales
+  - marketing
+  - financial_analyst
+tools:
+  - read_knowledge
+  - draft_document
+  - request_approval
+kpis: Fontes com data; rascunho não enviado; caixa em três colunas; no máximo cinco experimentos concorrentes.
+compute_budget: O mesmo teto do estúdio. Pesquisa ociosa não dispara modelo. Texto de web entra como dado não confiável.
+review_date: a definir pelo presidente quando houver ou não a primeira evidência de disposição a pagar
+closure_criteria: Recomendar morte se a disposição a pagar ficar em 2 ou menos, se o risco jurídico ficar em 2 ou menos, se a nota média ficar abaixo de 4 depois da validação, ou se passarem 30 dias sem atualização.

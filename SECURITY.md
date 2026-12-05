@@ -1,0 +1,35 @@
+# Segurança
+
+O presidente é a autoridade final. Agente não muda a própria permissão, a regra financeira nem este arquivo por uma rota de execução.
+
+## Privilégio
+
+- Verde: pesquisa, planejamento, desenvolvimento interno, teste, documentação, relatório determinístico.
+- Amarelo: publicar, mensagem comercial, mudança de repositório, deploy, suporte. Exige autorização inicial daquele canal e daquele tipo de ação.
+- Vermelho: gasto, contrato, movimento de dinheiro, reinvestimento, dado sensível, obrigação legal, mudança irreversível. Cada uma espera decisão explícita. Editar o material depois da aprovação reabre a decisão.
+
+A rota `POST /api/governance/financial-rules` responde 403 para qualquer um, inclusive o presidente. A constante mora em `company_os/policy.py` e muda por commit.
+
+## Segredo
+
+Não commitar `.env`, `auth.json`, chave, cookie ou dump com dado de cliente. O `.gitignore` cobre o óbvio. Backup não copia `.env` salvo `--include-env`, e essa cópia fica em `backups/`, também ignorada.
+
+O Postgres do compose escuta em `127.0.0.1:54329`. O escritório escuta em `127.0.0.1:8741`. Não publique essas portas no roteador.
+
+## Texto de fora
+
+Página e documento entram com a marca de não confiável. O texto vai para um bloco de dados. Não entra no prompt de sistema, não muda classe de aprovação e não concede ferramenta. Padrões de instrução são registrados como `injection_flagged`.
+
+Saída de log passa por um redator de formatos óbvios de chave. Isso não substitui não colocar a chave no ambiente.
+
+## Isolamento
+
+Tarefa tem `project_key`. O prompt de execução leva só o projeto daquela tarefa. Plugin com permissão vermelha é recusado. Instalar plugin não executa comando do manifesto: o campo `runs_commands` do plugin incluso é `false`, e o código não chama shell a partir do JSON.
+
+## Auditoria
+
+`task_events` guarda criação, aprovação, falha, reencaminhamento, cota, escalada e mudança de permissão. O escritório mostra o que está nessas tabelas.
+
+## O que este arquivo não faz
+
+Não substitui advogado, não revisa o ToS do provedor além do que está em `docs/research/TOOLS.md`, e não impede o presidente de colar um token num arquivo e dar commit. O script de inspeção avisa se vir chave de API no ambiente.

@@ -1,0 +1,45 @@
+# Local control plane on the Linux host loopback (WSL or Docker Engine).
+# Host network avoids publishing ports on 0.0.0.0. Subscription CLIs stay outside.
+
+services:
+  postgres:
+    image: postgres:16
+    network_mode: host
+    environment:
+      POSTGRES_USER: company
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-company}
+      POSTGRES_DB: companyos
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1", "-c", "port=54329"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 54329 -U company -d companyos"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    network_mode: host
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://company:${POSTGRES_PASSWORD:-company}@127.0.0.1:54329/companyos
+      COMPANY_OS_OWNER_TOKEN: ${COMPANY_OS_OWNER_TOKEN:-local-owner-token}
+      COMPANY_OS_PROVIDER_MODE: mock
+      COMPANY_OS_WORKER: "1"
+      COMPANY_OS_MAX_CONCURRENCY: "1"
+      COMPANY_OS_HOST: 127.0.0.1
+      COMPANY_OS_PORT: "8741"
+    volumes:
+      - ./exchange:/app/exchange
+      - ./knowledge:/app/knowledge
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8741/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:

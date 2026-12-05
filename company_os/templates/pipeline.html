@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Pipeline{% endblock %}
+{% block body %}
+<h1>Pipeline de receita</h1>
+<p>Descoberta, investigação, validação, construção, comercialização, operação, expansão, suspensão, encerramento. Nota vazia significa que ninguém pontuou. Não é zero de mercado.</p>
+<h2>Oportunidades</h2>
+{% for item in opportunities %}
+<article class="desk">
+  <h2>{{ item.title }}</h2>
+  <p>Estágio {{ item.stage }} · horizonte {{ item.horizon }}{% if item.is_example %} · registro de exemplo, sem pesquisa{% endif %}</p>
+  <p>{{ item.notes }}</p>
+  {% if item.scores %}
+  <ul class="plain">
+    {% for key, label in criteria.items() %}
+    <li>{{ label }}: {{ item.scores.get(key, "—") }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Sem pontuação registrada.</p>
+  {% endif %}
+</article>
+{% else %}
+<p>Nenhuma oportunidade.</p>
+{% endfor %}
+<h2>Experimentos</h2>
+{% for item in experiments %}
+<article class="desk">
+  <h2>{{ item.title }}</h2>
+  <p>Estágio {{ item.stage }} · estado {{ item.status }} · squad {{ item.squad_id or "—" }}</p>
+  <p>{{ item.kill_notes }}</p>
+</article>
+{% else %}
+<p>Nenhum experimento.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,13 @@
+[project]
+name = "autonomous-company-zero-cost"
+version = "0.1.0"
+description = "Control plane de custo adicional zero para um estúdio de agentes."
+requires-python = ">=3.12"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.setuptools.packages.find]
+include = ["company_os*"]

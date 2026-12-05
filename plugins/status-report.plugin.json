@@ -1,0 +1,20 @@
+{
+  "identity": "status-report",
+  "version": "0.1.0",
+  "dependencies": [],
+  "permissions": ["deterministic_report", "docs"],
+  "tools": ["read_knowledge"],
+  "events": ["task_done"],
+  "limits": { "max_runtime_seconds": 30, "network": "none" },
+  "costs": { "brl_per_run": "0", "billing": "none" },
+  "install": {
+    "summary": "O motor só registra o manifesto. Não executa comando de instalação.",
+    "runs_commands": false
+  },
+  "remove": { "summary": "Marca o plugin como não instalado. Não apaga auditoria." },
+  "security": {
+    "may_read_secrets": false,
+    "may_change_policy": false,
+    "treats_web_as_untrusted": true
+  }
+}

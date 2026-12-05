@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Escritório{% endblock %} — {{ company.name }}</title>
+  <link rel="stylesheet" href="/static/office.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow">{{ company.country }} · {{ company.locale }}</p>
+      <a class="brand" href="/">{{ company.name }}</a>
+      <p class="president">Presidente: {{ company.president }}. Autoridade final.</p>
+    </div>
+    <div class="meta">
+      <span class="pill">provedor: {{ provider_mode }}</span>
+      <span class="pill">concorrência: {{ concurrency }}</span>
+      {% if suspended %}<span class="pill danger">operação suspensa</span>{% else %}<span class="pill ok">operação ativa</span>{% endif %}
+    </div>
+  </header>
+  <nav>
+    <a href="/">Escritório</a>
+    <a href="/tasks">Tarefas</a>
+    <a href="/approvals">Aprovações</a>
+    <a href="/pipeline">Pipeline</a>
+    <a href="/usage">Caixa</a>
+    <a href="/audit">Auditoria</a>
+  </nav>
+  <main>
+    {% block body %}{% endblock %}
+  </main>
+  <footer>
+    Estado lido do PostgreSQL no momento do pedido. Sem animação e sem atividade simulada.
+  </footer>
+</body>
+</html>

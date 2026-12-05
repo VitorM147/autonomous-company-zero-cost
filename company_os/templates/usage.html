@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Caixa{% endblock %}
+{% block body %}
+<h1>Caixa e uso</h1>
+<p>Recebido, pendente e projeção ficam em colunas separadas. Lead, proposta e previsão não entram em receita recebida.</p>
+<div class="buckets">
+  <article><h2>Recebido</h2><p>R$ {{ buckets.received }}</p></article>
+  <article><h2>Pendente</h2><p>R$ {{ buckets.pending }}</p></article>
+  <article><h2>Projeção</h2><p>R$ {{ buckets.projection }}</p></article>
+</div>
+<h2>Marcos</h2>
+<ul class="plain">
+  {% for item in milestones %}
+  <li>{{ item.label }}: {{ "atingido" if item.reached else "não atingido" }}</li>
+  {% endfor %}
+</ul>
+<h2>Lançamentos</h2>
+<table>
+  <thead><tr><th>Tipo</th><th>Direção</th><th>Valor</th><th>Data</th><th>Nota</th></tr></thead>
+  <tbody>
+    {% for entry in entries %}
+    <tr>
+      <td>{{ entry.kind }}</td><td>{{ entry.direction }}</td><td>R$ {{ entry.amount_brl }}</td><td>{{ entry.occurred_on }}</td><td>{{ entry.memo }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">Nenhum lançamento. Isso não é um mês ruim inventado: ainda não há registro.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<h2>Execuções</h2>
+<table>
+  <thead><tr><th>Provedor</th><th>Estado</th><th>Unidades</th><th>Rótulo</th><th>Resumo</th></tr></thead>
+  <tbody>
+    {% for run in runs %}
+    <tr>
+      <td>{{ run.provider }}</td><td>{{ run.status }}</td><td>{{ run.units }}</td><td>{{ run.unit_label }}</td><td>{{ run.summary }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">Nenhuma execução registrada.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

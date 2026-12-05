@@ -1,0 +1,15 @@
+title: Experimento comercial 01 — estrutura inicial, sem evidência de mercado
+squad_id: squad_comercial
+stage: investigation
+horizon: 1
+business_unit: comercial
+opportunity_title: Placeholder de oportunidade — nenhuma pesquisa foi feita
+notes: >
+  Este registro existe para o pipeline ter uma linha inicial. Não há demanda
+  comprovada, cliente, preço nem fonte. Não usar em comitê de investimento.
+  As doze notas estão vazias de propósito: vazio não é zero.
+kill_notes: >
+  Recomendar encerramento se, depois de pesquisa real, a disposição a pagar
+  for 2 ou menos, o risco jurídico ou operacional for 2 ou menos, a média
+  ficar abaixo de 4 na validação, ou o experimento passar 30 dias sem
+  atualização. A recomendação não fecha sozinha e não move dinheiro.

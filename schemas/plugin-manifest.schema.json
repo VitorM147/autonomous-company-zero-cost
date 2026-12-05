@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VitorM147/autonomous-company-zero-cost/schemas/plugin-manifest.schema.json",
+  "title": "PluginManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "identity",
+    "version",
+    "dependencies",
+    "permissions",
+    "tools",
+    "events",
+    "limits",
+    "costs",
+    "install",
+    "remove",
+    "security"
+  ],
+  "properties": {
+    "identity": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "dependencies": { "type": "array", "items": { "type": "string" } },
+    "permissions": { "type": "array", "items": { "type": "string" } },
+    "tools": { "type": "array", "items": { "type": "string" } },
+    "events": { "type": "array", "items": { "type": "string" } },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_runtime_seconds", "network"],
+      "properties": {
+        "max_runtime_seconds": { "type": "integer", "minimum": 1 },
+        "network": { "type": "string", "enum": ["none", "owner-approved"] }
+      }
+    },
+    "costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["brl_per_run", "billing"],
+      "properties": {
+        "brl_per_run": { "type": "string" },
+        "billing": { "type": "string", "enum": ["none", "subscription-already-paid", "forbidden"] }
+      }
+    },
+    "install": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "runs_commands"],
+      "properties": {
+        "summary": { "type": "string" },
+        "runs_commands": { "type": "boolean" }
+      }
+    },
+    "remove": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary"],
+      "properties": { "summary": { "type": "string" } }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["may_read_secrets", "may_change_policy", "treats_web_as_untrusted"],
+      "properties": {
+        "may_read_secrets": { "type": "boolean" },
+        "may_change_policy": { "type": "boolean" },
+        "treats_web_as_untrusted": { "type": "boolean" }
+      }
+    }
+  }
+}

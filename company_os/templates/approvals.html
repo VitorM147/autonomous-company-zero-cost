@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Aprovações{% endblock %}
+{% block body %}
+<h1>Caixa do presidente</h1>
+<p>Aprovar, recusar, pedir revisão, suspender, autorizar publicação, lançamento ou investimento. Material alterado depois do pedido exige nova decisão.</p>
+{% for item in approvals %}
+<article class="approval {{ item.status }}">
+  <header>
+    <h2>{{ item.action_type }} · {{ item.approval_class }}</h2>
+    <p>{{ item.status }} · unidade {{ item.business_unit }} · agente {{ item.agent_id or "—" }}</p>
+  </header>
+  <p><strong>{{ item.materials.title }}</strong></p>
+  <pre>{{ item.materials.body }}</pre>
+  <p>Canal: {{ item.channel or "nenhum" }}. Hash: <code>{{ item.materials.content_hash }}</code></p>
+  {% if item.status == "pending" %}
+  <form method="post" action="/approvals/{{ item.id }}" class="sheet">
+    <label>Nota <input name="note" maxlength="500"></label>
+    <label>Token do presidente <input type="password" name="token" required autocomplete="current-password"></label>
+    <div class="buttons">
+      <button name="decision" value="approve" type="submit">Aprovar</button>
+      <button name="decision" value="reject" type="submit" class="danger">Recusar</button>
+      <button name="decision" value="request_revision" type="submit">Pedir revisão</button>
+      <button name="decision" value="suspend" type="submit" class="danger">Suspender operação</button>
+      {% if item.action_type == "publishing" %}<button name="decision" value="authorize_publish" type="submit">Autorizar publicação</button>{% endif %}
+      {% if item.action_type == "deploy" or item.action_type == "irreversible_change" %}<button name="decision" value="authorize_launch" type="submit">Autorizar lançamento</button>{% endif %}
+      {% if item.action_type == "reinvestment" or item.action_type == "spending" %}<button name="decision" value="authorize_investment" type="submit">Autorizar investimento</button>{% endif %}
+    </div>
+  </form>
+  {% else %}
+  <p>Decisão de {{ item.decided_by }}: {{ item.decision_note or "sem nota" }}</p>
+  {% endif %}
+</article>
+{% else %}
+<p>Nenhuma aprovação na caixa.</p>
+{% endfor %}
+{% endblock %}
