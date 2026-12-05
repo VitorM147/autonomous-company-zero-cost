@@ -58,6 +58,8 @@ O Dependabot (`.github/dependabot.yml`) abre atualização semanal de pip, Actio
 | `docs/research/TOOLS.md` | O que foi lido em 5 de dezembro de 2026 |
 | `docs/FINAL_REPORT.md` | O que passou, o que não foi verificado, o próximo passo |
 | `docs/ONBOARDING.md` | Entrar um canal ou um negócio já existente |
+| `CHANGELOG.md` | O que mudou, e a nota sobre o commit `bb6a6b8` |
+| `CONTRIBUTING.md` | Commits, lock de dependências, testes |
 
 ## O que não fazer
 
