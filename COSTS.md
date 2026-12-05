@@ -16,6 +16,7 @@ Isso não é o preço das assinaturas que o presidente já tem. É o que este re
 | Bot do Grok por arquivo | R$ 0 | Não há chamada. A API da xAI cobra token e pede crédito pré-pago. Não existe faixa gratuita de API na documentação consultada. |
 | GitHub Actions no teste | R$ 0 no público | Runner padrão em repositório público não gasta a franquia. No privado, a conta Free inclui US$ 12 de compute por mês. Linux de 2 núcleos estava a US$ 0,006 por minuto. Sem cartão, o uso para ao acabar a franquia. Com cartão, passa a cobrar, salvo orçamento com parada. |
 | Dependabot (pip, Actions, imagem) | R$ 0 | Atualização de versão no GitHub. Não chama modelo. O pytest do PR é o mesmo workflow acima. |
+| gitleaks no CI | R$ 0 | Binário MIT baixado do release público. Não há licença paga. Roda no mesmo runner do teste. |
 | Docker Engine no WSL | R$ 0 | O Engine de código aberto não é o Docker Desktop. O Desktop é gratuito para uso pessoal e para empresa com menos de 250 funcionários e menos de US$ 10 milhões de receita. Hub anônimo: a FAQ da Docker cita 10 pulls por hora por IP. |
 
 ## O que faria este número deixar de ser zero

@@ -34,6 +34,10 @@ Tarefa tem `project_key`. O prompt de execução leva só o projeto daquela tare
 
 `task_events` guarda criação, aprovação, falha, reencaminhamento, cota, escalada e mudança de permissão. O escritório mostra o que está nessas tabelas.
 
+## Varredura de segredo
+
+`gitleaks` 8.30.1 (`gitleaks detect --source . --redact`) leu o histórico. Não achou credencial real. As únicas ocorrências de `sk-`, `AKIA`, `xai-` e `BEGIN PRIVATE KEY` estão em `company_os/injection.py`, como padrões do redator, não como segredo. `local-owner-token` e a senha `company` existem em commits antigos como placeholder de desenvolvimento; não são credencial real, e o processo agora os recusa fora de `COMPANY_OS_DEV_MODE=1`. A regra `generic-api-key` apontou uma string sintética em `tests/test_config.py` (token e senha de teste, o mesmo valor, entropia alta de propósito). Não é segredo de serviço. `.gitleaks.toml` ignora essa string, e o teste passou a usar uma frase. O job `secrets` em `.github/workflows/test.yml` repete a varredura, com o histórico completo e esse config, em push e pull request. O binário é o release MIT, sem licença paga.
+
 ## O que este arquivo não faz
 
 Não substitui advogado, não revisa o ToS do provedor além do que está em `docs/research/TOOLS.md`, e não impede o presidente de colar um token num arquivo e dar commit. O script de inspeção avisa se vir chave de API no ambiente.

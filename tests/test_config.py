@@ -10,8 +10,8 @@ import pytest
 from company_os.config import ConfigError, load_settings
 
 ROOT = Path(__file__).resolve().parents[1]
-STRONG_TOKEN = "aB3dE5fG7hJ9kL2mN4pQ6rS8tU0vWx"
-STRONG_PASSWORD = "aB3dE5fG7hJ9kL2mN4pQ6rS8tU0vWx"
+STRONG_TOKEN = "chave-local-do-estudio-9f3a7c2e"
+STRONG_PASSWORD = "senha-local-do-estudio-9f3a7c2e"
 STRONG_URL = f"postgresql+psycopg://company:{STRONG_PASSWORD}@127.0.0.1:54329/companyos"
 
 

@@ -9,6 +9,7 @@
 - Dependências pinadas com hash. CI e Dockerfile instalam com `--require-hashes`.
 - `COMPANY_OS_PROVIDER_MODE` é obrigatório. Em `mock`, a saída leva `[SIMULADO]` e não é entrega comercial.
 - `COMPANY_OS_WORKER=1` percorre a fila no mesmo processo, com parada e um lock de sessão no Postgres.
+- O CI roda gitleaks 8.30.1 no histórico. A única marcação foi uma string sintética de teste, não uma credencial.
 
 ### Histórico
 
