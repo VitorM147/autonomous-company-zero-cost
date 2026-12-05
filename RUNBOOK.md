@@ -74,9 +74,31 @@ Não há 24 horas sem pagar VPS e sem violar as restrições. Com o PC desligado
 
 Estratégia honesta: deixar o PC ligado quando houver fila, na tomada, com o WSL acordado. Se isso não for possível, a operação fica suspensa. Oracle Always Free não é o padrão: pede cartão, pode não ter capacidade e pode recolher instância ociosa. Não coloque `auth.json` lá.
 
+## Autenticação
+
+Abra http://127.0.0.1:8741/login e cole o `COMPANY_OS_OWNER_TOKEN` do `.env`. O cookie é HttpOnly e SameSite=Strict. No loopback HTTP ele não leva a marca Secure; ligue `COMPANY_OS_COOKIE_SECURE=1` só se houver HTTPS. Formulários do escritório mandam `csrf_token`. Sem esse campo, um POST que só tem o cookie responde 403.
+
+`GET /health` continua sem autenticação. As outras páginas redirecionam para `/login`. `GET /api/office` responde 401.
+
+O tick externo não precisa de cookie:
+
+```bash
+curl -sS -D- -o /dev/null -X POST http://127.0.0.1:8741/tick \
+  -H "Authorization: Bearer ${COMPANY_OS_OWNER_TOKEN}"
+```
+
+O campo antigo também vale:
+
+```bash
+curl -sS -D- -o /dev/null -X POST http://127.0.0.1:8741/tick \
+  -d "token=${COMPANY_OS_OWNER_TOKEN}"
+```
+
+Token certo: 303. Token errado ou ausente: 401.
+
 ## Suspensão
 
-No escritório, “Suspender operação” exige o token e impede novo tick de pegar tarefa. Não apaga o banco.
+No escritório, “Suspender operação” usa a sessão já aberta e impede novo tick de pegar tarefa. Não apaga o banco.
 
 ## Quando algo falhar
 

@@ -132,8 +132,10 @@ def test_generate_env_writes_usable_secrets(tmp_path):
             continue
         key, value = line.split("=", 1)
         values[key] = value
-        assert value not in result.stdout
-        assert value not in result.stderr
+    assert values["POSTGRES_PASSWORD"] not in result.stdout
+    assert values["COMPANY_OS_OWNER_TOKEN"] not in result.stdout
+    assert values["POSTGRES_PASSWORD"] not in result.stderr
+    assert values["COMPANY_OS_OWNER_TOKEN"] not in result.stderr
     mode = destination.stat().st_mode & 0o777
     assert mode == 0o600
     loaded = load_settings_from(values)

@@ -8,6 +8,8 @@ O container sobe em modo `mock`: a fila, a aprovação e o escritório funcionam
 
 [Escritório local](http://127.0.0.1:8741) quando `./scripts/start.sh` terminou. Não há token nem senha padrão. `python3 scripts/generate_env.py` escreve um `.env` com valores aleatórios. O processo recusa placeholder e senha conhecida, salvo `COMPANY_OS_DEV_MODE=1` na suíte de testes.
 
+O navegador entra em `/login`. O token fica num cookie HttpOnly com SameSite=Strict. `GET /health` é público. As outras páginas, sem sessão, redirecionam para o login. `GET /api/office` responde 401. Um script chama `POST /tick` com `Authorization: Bearer` ou com o campo de formulário `token`.
+
 ## Subir
 
 No WSL, com Docker Engine:

@@ -61,7 +61,11 @@ Contingência: se o PC não puder ficar ligado, o estúdio pausa. Não se abre V
 
 A documentação do Codex, consultada em 5 de dezembro de 2026, diz que `codex exec` reaproveita o login salvo e que, sem navegador, existe `codex login --device-auth`. A documentação do Claude Code diz que `claude -p` roda sem interface e usa o login da assinatura, desde que não se passe `--bare` e desde que `ANTHROPIC_API_KEY` não esteja definida. Com a chave, o CLI deixa a assinatura e cobra API. O adaptador deste repositório recusa as duas chaves.
 
-Por isso o container padrão sobe em modo `mock`. Ele não contém login. O modo `subscription` é o processo no WSL, no host, com `claude` e `codex` no `PATH` e o Postgres ainda no Docker.
+Por isso o container padrão sobe em modo `mock`. Ele não contém login de assinatura. O modo `subscription` é o processo no WSL, no host, com `claude` e `codex` no `PATH` e o Postgres ainda no Docker.
+
+## Autenticação
+
+`GET /health` é público. O escritório e `GET /api/office` exigem o token do presidente. O navegador guarda esse token num cookie HttpOnly com SameSite=Strict, definido em `/login`. POST do navegador também envia `csrf_token`. Script, inclusive o tick externo, envia `Authorization: Bearer` ou o campo `token`. A comparação é em tempo constante sobre o hash do token.
 
 ## Paperclip
 

@@ -26,6 +26,10 @@
     <a href="/pipeline">Pipeline</a>
     <a href="/usage">Caixa</a>
     <a href="/audit">Auditoria</a>
+    <form method="post" action="/logout" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_value() }}">
+      <button type="submit">Sair</button>
+    </form>
   </nav>
   <main>
     {% block body %}{% endblock %}

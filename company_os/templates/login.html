@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — {{ company.name }}</title>
+  <link rel="stylesheet" href="/static/office.css">
+</head>
+<body>
+  <main>
+    <h1>Entrar</h1>
+    <p>O escritório mostra a fila, as aprovações e a caixa. Só o presidente entra. O token fica num cookie HttpOnly e não volta para o JavaScript.</p>
+    {% if error %}<p>{{ error }}</p>{% endif %}
+    <form method="post" action="/login" class="sheet">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label>Token do presidente
+        <input type="password" name="token" required autocomplete="current-password" autofocus>
+      </label>
+      <button type="submit">Entrar</button>
+    </form>
+  </main>
+</body>
+</html>

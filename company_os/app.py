@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -14,6 +13,15 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 
+from company_os.auth import (
+    OwnerAuthMiddleware,
+    attach_session_cookie,
+    clear_session_cookie,
+    csrf_token,
+    owner_request_ok,
+    safe_next,
+    token_matches,
+)
 from company_os.config import settings
 from company_os.db import init_db, ping, session_scope
 from company_os.engine import (
@@ -32,6 +40,7 @@ from company_os.seed import seed_if_empty
 
 ROOT = Path(__file__).resolve().parents[1]
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+templates.env.globals["csrf_value"] = csrf_token
 
 
 def _company() -> dict:
@@ -39,11 +48,6 @@ def _company() -> dict:
     if not path.exists():
         return {"name": "Estúdio Autônomo", "president": "Vitor Moreira Dos Santos"}
     return yaml.safe_load(path.read_text(encoding="utf-8"))
-
-
-def _check_token(token: str) -> None:
-    if not secrets.compare_digest(token or "", settings.owner_token):
-        raise HTTPException(status_code=401, detail="Token do presidente inválido.")
 
 
 @asynccontextmanager
@@ -56,6 +60,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Estúdio Autônomo", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
+app.add_middleware(OwnerAuthMiddleware)
 
 
 @app.exception_handler(HTTPException)
@@ -100,6 +105,43 @@ def _base(session) -> dict:
 def health():
     ping()
     return {"ok": True, "provider_mode": settings.provider_mode, "database": "up"}
+
+
+@app.get("/login", response_class=HTMLResponse)
+def login_form(request: Request, next: str = "/"):
+    if token_matches(request.cookies.get("company_os_session")):
+        return RedirectResponse(safe_next(next), status_code=303)
+    return templates.TemplateResponse(
+        request,
+        "login.html",
+        {"company": _company(), "next": safe_next(next), "error": ""},
+    )
+
+
+@app.post("/login", response_class=HTMLResponse)
+def login_submit(request: Request, token: str = Form(""), next: str = Form("/")):
+    destination = safe_next(next)
+    if not token_matches(token):
+        return templates.TemplateResponse(
+            request,
+            "login.html",
+            {
+                "company": _company(),
+                "next": destination,
+                "error": "Token do presidente inválido.",
+            },
+            status_code=401,
+        )
+    response = RedirectResponse(destination, status_code=303)
+    attach_session_cookie(response)
+    return response
+
+
+@app.post("/logout")
+def logout():
+    response = RedirectResponse("/login", status_code=303)
+    clear_session_cookie(response)
+    return response
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -204,7 +246,6 @@ def api_office():
 
 @app.post("/tasks")
 def post_task(
-    token: str = Form(...),
     title: str = Form(...),
     body: str = Form(""),
     action_type: str = Form(...),
@@ -213,7 +254,6 @@ def post_task(
     channel: str = Form(""),
     untrusted: str = Form(""),
 ):
-    _check_token(token)
     try:
         with session_scope() as session:
             task = create_task(
@@ -235,8 +275,7 @@ def post_task(
 
 
 @app.post("/tick")
-def post_tick(token: str = Form(...)):
-    _check_token(token)
+def post_tick():
     with session_scope() as session:
         result = tick(session)
     return RedirectResponse(f"/audit?tick={result.get('reason', 'ok')}", status_code=303)
@@ -245,11 +284,9 @@ def post_tick(token: str = Form(...)):
 @app.post("/approvals/{approval_id}")
 def post_approval(
     approval_id: str,
-    token: str = Form(...),
     decision: str = Form(...),
     note: str = Form(""),
 ):
-    _check_token(token)
     try:
         with session_scope() as session:
             decide_approval(session, approval_id, decision=decision, actor="owner", note=note)
@@ -259,8 +296,7 @@ def post_approval(
 
 
 @app.post("/operations")
-def post_operations(token: str = Form(...), value: str = Form(...)):
-    _check_token(token)
+def post_operations(value: str = Form(...)):
     if value not in {"suspended", "running"}:
         raise HTTPException(status_code=400, detail="estado inválido")
     with session_scope() as session:
@@ -286,9 +322,10 @@ class ToolUpdate(BaseModel):
 
 
 @app.post("/api/agents/{agent_id}/tools")
-def post_tools(agent_id: str, request_body: ToolUpdate):
+def post_tools(agent_id: str, request_body: ToolUpdate, request: Request):
     if request_body.actor.startswith("owner"):
-        _check_token(request_body.token)
+        if not owner_request_ok(request, request_body.token):
+            raise HTTPException(status_code=401, detail="Token do presidente inválido.")
     try:
         with session_scope() as session:
             update_agent_tools(session, agent_id, request_body.tools, actor=request_body.actor)

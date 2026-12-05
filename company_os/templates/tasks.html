@@ -4,6 +4,7 @@
 <h1>Tarefas</h1>
 <p>Verde segue sozinho. Amarelo espera autorização do canal. Vermelho espera o presidente, e uma edição depois da aprovação volta para a fila.</p>
 <form method="post" action="/tasks" class="sheet">
+  <input type="hidden" name="csrf_token" value="{{ csrf_value() }}">
   <label>Título <input name="title" required maxlength="240"></label>
   <label>Corpo <textarea name="body" rows="4"></textarea></label>
   <label>Ação
@@ -19,7 +20,6 @@
   <label>Projeto <input name="project_key" value="default"></label>
   <label>Canal (amarelo) <input name="channel" placeholder="blog, github, instagram"></label>
   <label class="check"><input type="checkbox" name="untrusted"> Conteúdo de web ou documento (não confiável)</label>
-  <label>Token do presidente <input type="password" name="token" required autocomplete="current-password"></label>
   <button type="submit">Criar tarefa</button>
 </form>
 <table>
