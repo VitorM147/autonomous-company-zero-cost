@@ -42,6 +42,7 @@ _WEAK_PASSWORDS = {
 _PASSWORD_FRAGMENTS = ("troque", "substitua", "changeme", "placeholder", "replace-me")
 
 _POSTGRES_SCHEMES = {"postgresql", "postgresql+psycopg", "postgres"}
+_PROVIDER_MODES = {"mock", "subscription"}
 
 MIN_OWNER_TOKEN_LENGTH = 24
 MAX_OWNER_TOKEN_LENGTH = 512
@@ -102,6 +103,23 @@ def _password_is_weak(password: str) -> bool:
     return any(fragment in folded for fragment in _PASSWORD_FRAGMENTS)
 
 
+def _validate_provider_mode(mode: str | None) -> str:
+    if mode is None:
+        raise ConfigError(
+            "COMPANY_OS_PROVIDER_MODE ausente. Defina mock ou subscription. "
+            "mock é simulado: nenhum modelo externo é chamado e a saída não é entrega comercial. "
+            "subscription usa os CLIs de assinatura já autenticados no host. "
+            "Não há modo implícito."
+        )
+    normalized = mode.strip().lower()
+    if normalized not in _PROVIDER_MODES:
+        raise ConfigError(
+            f"COMPANY_OS_PROVIDER_MODE={mode!r} inválido. Use mock ou subscription. "
+            "Um valor desconhecido não é convertido para mock."
+        )
+    return normalized
+
+
 def _validate_database_url(url: str | None, *, dev: bool) -> str:
     if url is None:
         if dev:
@@ -154,13 +172,10 @@ def load_settings() -> Settings:
     raw_concurrency = int(_env("COMPANY_OS_MAX_CONCURRENCY", "1"))
     # Low concurrency is a hard safety property of this release.
     max_concurrency = 1 if raw_concurrency < 1 else 2 if raw_concurrency > 2 else raw_concurrency
-    mode = _env("COMPANY_OS_PROVIDER_MODE", "mock")
-    if mode not in {"mock", "subscription"}:
-        mode = "mock"
     return Settings(
         database_url=_validate_database_url(_raw("DATABASE_URL"), dev=dev),
         owner_token=_validate_owner_token(_raw("COMPANY_OS_OWNER_TOKEN"), dev=dev),
-        provider_mode=mode,
+        provider_mode=_validate_provider_mode(_raw("COMPANY_OS_PROVIDER_MODE")),
         worker_enabled=_env("COMPANY_OS_WORKER", "0") == "1",
         max_concurrency=max_concurrency,
         max_runtime_seconds=int(_env("COMPANY_OS_MAX_RUNTIME_SECONDS", "900")),

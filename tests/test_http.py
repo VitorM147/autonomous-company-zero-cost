@@ -19,6 +19,9 @@ def test_health_is_public_and_internal_views_require_auth(db):
         health = client.get("/health")
         assert health.status_code == 200
         assert health.json()["ok"] is True
+        assert health.json()["provider_mode"] == "mock"
+        assert health.json()["simulated"] is True
+        assert "entrega comercial" in health.json()["provider_notice"]
         assert client.get("/static/office.css").status_code == 200
 
         assert client.get("/api/office").status_code == 401
@@ -80,6 +83,8 @@ def test_health_is_public_and_internal_views_require_auth(db):
         page = client.get("/")
         assert page.status_code == 200
         assert "sem execução registrada" in page.text
+        assert "entrega comercial" in page.text
+        assert "simulado" in page.text.lower()
         assert "sem animação" in page.text.lower() or "Sem animação" in page.text
 
         missing_csrf = client.post("/tick", follow_redirects=False)

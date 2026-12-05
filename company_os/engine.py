@@ -81,9 +81,11 @@ def set_operations(session: Session, value: str, actor: str) -> None:
 
 
 def resolve_provider_name(agent: Agent, override: str | None) -> str:
+    from company_os.config import settings as current
+
     if override:
         return override
-    if settings.provider_mode == "mock" and agent.intended_provider != "grok_exchange":
+    if current.provider_mode == "mock" and agent.intended_provider != "grok_exchange":
         return "mock"
     return agent.intended_provider
 

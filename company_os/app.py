@@ -35,12 +35,14 @@ from company_os.engine import (
 )
 from company_os.models import Agent, Approval, Experiment, FinanceEntry, Opportunity, Run, Squad, Task, TaskEvent
 from company_os.policy import ACTION_CLASS, CRITERIA_LABELS_PT
+from company_os.providers import provider_status
 from company_os.revenue import finance_buckets, milestones
 from company_os.seed import seed_if_empty
 
 ROOT = Path(__file__).resolve().parents[1]
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 templates.env.globals["csrf_value"] = csrf_token
+templates.env.globals["provider_status"] = provider_status
 
 
 def _company() -> dict:
@@ -104,7 +106,7 @@ def _base(session) -> dict:
 @app.get("/health")
 def health():
     ping()
-    return {"ok": True, "provider_mode": settings.provider_mode, "database": "up"}
+    return {"ok": True, "database": "up", **provider_status()}
 
 
 @app.get("/login", response_class=HTMLResponse)

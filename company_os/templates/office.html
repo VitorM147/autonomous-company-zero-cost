@@ -38,6 +38,7 @@
         <dd>
           {% if card.last_run %}
             {{ card.last_run.status }} via {{ card.last_run.provider }}
+            {% if card.last_run.provider == "mock" %}— saída simulada, não é entrega comercial{% endif %}
             ({{ card.last_run.units }} {{ card.last_run.unit_label }})
             {% if card.last_run.finished_at %}em {{ card.last_run.finished_at.strftime("%Y-%m-%d %H:%M UTC") }}{% endif %}
           {% else %}

@@ -60,6 +60,26 @@ def test_import_refuses_known_placeholder_token():
     assert "COMPANY_OS_OWNER_TOKEN" in result.stderr
 
 
+def test_import_refuses_missing_provider_mode():
+    result = _import_config(
+        {
+            "DATABASE_URL": STRONG_URL,
+            "COMPANY_OS_OWNER_TOKEN": STRONG_TOKEN,
+        }
+    )
+    assert result.returncode != 0
+    assert "COMPANY_OS_PROVIDER_MODE" in result.stderr
+
+
+def test_unknown_provider_mode_is_not_silent_mock(monkeypatch):
+    monkeypatch.setenv("COMPANY_OS_DEV_MODE", "1")
+    monkeypatch.setenv("COMPANY_OS_OWNER_TOKEN", "test-owner-token")
+    monkeypatch.setenv("DATABASE_URL", STRONG_URL)
+    monkeypatch.setenv("COMPANY_OS_PROVIDER_MODE", "real")
+    with pytest.raises(ConfigError):
+        load_settings()
+
+
 def test_import_accepts_strong_token():
     result = _import_config(
         {

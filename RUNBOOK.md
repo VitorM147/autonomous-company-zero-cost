@@ -11,7 +11,7 @@ Escritório: http://127.0.0.1:8741 . Banco: `127.0.0.1:54329`, usuário `company
 
 O compose usa a rede do host Linux e escuta só em `127.0.0.1`. No Windows, use Docker Engine dentro do WSL. Se a porta 54329 ou 8741 estiver ocupada, pare o outro processo antes.
 
-O app do container está em modo `mock` e acorda a cada poucos segundos. Sem tarefa, não chama modelo.
+O app do container está em modo `mock` explícito. A página e o `GET /health` dizem `simulado`. Texto de provedor nesse modo começa com `[SIMULADO]` e não é entrega comercial. Sem `COMPANY_OS_PROVIDER_MODE=mock` ou `subscription`, o processo recusa subir. Sem tarefa, não chama modelo.
 
 ## Codex e Claude no host
 

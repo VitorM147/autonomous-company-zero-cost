@@ -61,7 +61,7 @@ Contingência: se o PC não puder ficar ligado, o estúdio pausa. Não se abre V
 
 A documentação do Codex, consultada em 5 de dezembro de 2026, diz que `codex exec` reaproveita o login salvo e que, sem navegador, existe `codex login --device-auth`. A documentação do Claude Code diz que `claude -p` roda sem interface e usa o login da assinatura, desde que não se passe `--bare` e desde que `ANTHROPIC_API_KEY` não esteja definida. Com a chave, o CLI deixa a assinatura e cobra API. O adaptador deste repositório recusa as duas chaves.
 
-Por isso o container padrão sobe em modo `mock`. Ele não contém login de assinatura. O modo `subscription` é o processo no WSL, no host, com `claude` e `codex` no `PATH` e o Postgres ainda no Docker.
+Por isso o Dockerfile e o compose definem `COMPANY_OS_PROVIDER_MODE=mock`. O container não contém login de assinatura. A saída desse modo é simulada e não é entrega comercial. O modo `subscription` é o processo no WSL, no host, com `claude` e `codex` no `PATH` e o Postgres ainda no Docker. Os dois CLIs são `subprocess` com lista de argumentos, `shell=False`, tempo máximo e ambiente sem chave de API, sem token do presidente e sem `DATABASE_URL`. Binário ausente vira erro. Texto de cota ou limite pausa o provedor. A saída passa pelo redator antes de ir para o banco.
 
 ## Autenticação
 

@@ -8,6 +8,8 @@
 </head>
 <body>
   <main>
+    {% set mode = provider_status() %}
+    <p class="banner{% if mode.simulated %} simulated{% endif %}">{{ mode.provider_notice }}</p>
     <h1>Entrar</h1>
     <p>O escritório mostra a fila, as aprovações e a caixa. Só o presidente entra. O token fica num cookie HttpOnly e não volta para o JavaScript.</p>
     {% if error %}<p>{{ error }}</p>{% endif %}

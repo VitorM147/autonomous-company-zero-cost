@@ -24,7 +24,7 @@ O Postgres do compose escuta em `127.0.0.1:54329`. O escritório escuta em `127.
 
 Página e documento entram com a marca de não confiável. O texto vai para um bloco de dados. Não entra no prompt de sistema, não muda classe de aprovação e não concede ferramenta. Padrões de instrução são registrados como `injection_flagged`.
 
-Saída de log passa por um redator de formatos óbvios de chave. Isso não substitui não colocar a chave no ambiente.
+Saída de log passa por um redator de formatos óbvios de chave. Isso não substitui não colocar a chave no ambiente. O CLI de assinatura recebe uma lista de argumentos, nunca um shell, e o ambiente filho não leva `COMPANY_OS_OWNER_TOKEN`, `DATABASE_URL` nem chave de API. O prompt não entra na mensagem de erro quando o binário falta.
 
 ## Isolamento
 
