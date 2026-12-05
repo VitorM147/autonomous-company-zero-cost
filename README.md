@@ -2,7 +2,7 @@
 
 Control plane para uma empresa digital operada por agentes, no computador do presidente Vitor Moreira Dos Santos. O presidente decide por último. O custo que este repositório acrescenta é R$ 0, se ninguém ligar chave de API, crédito ou servidor pago.
 
-O container define `COMPANY_OS_PROVIDER_MODE=mock` de propósito. Nesse modo a fila, a aprovação e o escritório funcionam, e cada saída de provedor leva a marca `[SIMULADO]`. Isso não é trabalho de um modelo nem entrega comercial. Não há modo implícito: se a variável faltar ou for outra palavra, o processo não sobe. Trabalho de modelo só acontece no host, com `subscription`, o login que já existe, e nunca com chave de API.
+O container define `COMPANY_OS_PROVIDER_MODE=mock` de propósito. Nesse modo a fila, a aprovação e o escritório funcionam, e cada saída de provedor leva a marca `[SIMULADO]`. Isso não é trabalho de um modelo nem entrega comercial. Não há modo implícito: se a variável faltar ou for outra palavra, o processo não sobe. Trabalho de modelo só acontece no host, com `subscription`, o login que já existe, e nunca com chave de API. Com `COMPANY_OS_WORKER=1` (o padrão do container) o mesmo processo percorre a fila a cada `COMPANY_OS_POLL_SECONDS`. Sem essa variável em `1`, a fila só anda com `POST /tick`.
 
 ## O que está no ar
 

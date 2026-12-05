@@ -13,6 +13,8 @@ O compose usa a rede do host Linux e escuta só em `127.0.0.1`. No Windows, use 
 
 O app do container está em modo `mock` explícito. A página e o `GET /health` dizem `simulado`. Texto de provedor nesse modo começa com `[SIMULADO]` e não é entrega comercial. Sem `COMPANY_OS_PROVIDER_MODE=mock` ou `subscription`, o processo recusa subir. Sem tarefa, não chama modelo.
 
+`COMPANY_OS_WORKER=1` sobe um laço no mesmo processo. O intervalo é `COMPANY_OS_POLL_SECONDS` (padrão 5). O compose e o Dockerfile ligam esse laço. `0` deixa a fila parada até um `POST /tick`. Na parada do processo o laço termina e solta o lock. Um segundo processo não processa a fila enquanto o primeiro segura o lock do Postgres (`pg_try_advisory_lock`). `POST /tick` ainda pode correr ao lado: a tarefa é reservada com `FOR UPDATE SKIP LOCKED`, então os dois não pegam a mesma linha.
+
 ## Codex e Claude no host
 
 Pare o app do container para não haver dois motores no mesmo banco:

@@ -21,6 +21,7 @@ def test_health_is_public_and_internal_views_require_auth(db):
         assert health.json()["ok"] is True
         assert health.json()["provider_mode"] == "mock"
         assert health.json()["simulated"] is True
+        assert health.json()["worker_enabled"] is False
         assert "entrega comercial" in health.json()["provider_notice"]
         assert client.get("/static/office.css").status_code == 200
 

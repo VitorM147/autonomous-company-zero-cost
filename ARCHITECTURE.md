@@ -92,6 +92,6 @@ Postgres  <-  motor (fila, aprovação, cota, caixa)
                \- arquivo em exchange/grok
 ```
 
-Eventos que acordam trabalho: tarefa nova, projeto, incidente, falha de pipeline, oportunidade, prazo, pedido humano, tarefa pronta, dependência resolvida. Sem evento, o laço espera e não chama modelo. Relatório de contagem é código, não modelo.
+Eventos que acordam trabalho: tarefa nova, projeto, incidente, falha de pipeline, oportunidade, prazo, pedido humano, tarefa pronta, dependência resolvida. Com `COMPANY_OS_WORKER=1` um thread no mesmo processo chama `tick` a cada `COMPANY_OS_POLL_SECONDS`. Sem tarefa, o tick não chama modelo. Só um processo segura o lock de sessão `8741001`. A reserva da tarefa continua `FOR UPDATE SKIP LOCKED`, então um `POST /tick` manual não pega a mesma linha. Relatório de contagem é código, não modelo.
 
 Concorrência máxima desta versão: 2. O padrão é 1. Profundidade de delegação: 4. Tentativas: 3. Tempo máximo: 900 segundos.

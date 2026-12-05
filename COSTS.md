@@ -4,6 +4,8 @@ Custo adicional mensal deste estúdio: **R$ 0**.
 
 Modo `mock` não chama API e não produz entrega comercial. O texto é simulado. Modo `subscription` usa a assinatura que o presidente já tem, no host, e o adaptador recusa chave de API.
 
+O laço `COMPANY_OS_WORKER` roda dentro do processo que já está no ar. Não abre fila paga, worker de nuvem nem segundo banco.
+
 Isso não é o preço das assinaturas que o presidente já tem. É o que este repositório acrescenta se ninguém ligar chave, crédito ou conta paga.
 
 | Item | Acrescenta | Por quê |

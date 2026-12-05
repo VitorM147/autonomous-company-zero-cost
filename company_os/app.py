@@ -38,6 +38,7 @@ from company_os.policy import ACTION_CLASS, CRITERIA_LABELS_PT
 from company_os.providers import provider_status
 from company_os.revenue import finance_buckets, milestones
 from company_os.seed import seed_if_empty
+from company_os.worker import Worker
 
 ROOT = Path(__file__).resolve().parents[1]
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
@@ -57,7 +58,16 @@ async def lifespan(app: FastAPI):
     init_db()
     with session_scope() as session:
         seed_if_empty(session)
-    yield
+    worker = None
+    if settings.worker_enabled:
+        worker = Worker()
+        worker.start()
+        app.state.worker = worker
+    try:
+        yield
+    finally:
+        if worker is not None:
+            worker.stop()
 
 
 app = FastAPI(title="Estúdio Autônomo", lifespan=lifespan)
@@ -106,7 +116,12 @@ def _base(session) -> dict:
 @app.get("/health")
 def health():
     ping()
-    return {"ok": True, "database": "up", **provider_status()}
+    return {
+        "ok": True,
+        "database": "up",
+        "worker_enabled": settings.worker_enabled,
+        **provider_status(),
+    }
 
 
 @app.get("/login", response_class=HTMLResponse)
