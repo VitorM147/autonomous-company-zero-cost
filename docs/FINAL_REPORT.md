@@ -88,10 +88,20 @@ O modo assinatura precisa do binário e do login no mesmo usuário que roda o mo
 
 `RUNBOOK.md`. Resumo: `./scripts/start.sh`, abrir http://127.0.0.1:8741 , token do exemplo `local-owner-token`.
 
+## Push para o GitHub
+
+O histórico foi enviado ao remoto de trabalho desta sessão. O push para `https://github.com/VitorM147/autonomous-company-zero-cost` (`main`) não entrou. O Git parou com:
+
+```
+fatal: could not read Username for 'https://github.com': No such device or address
+```
+
+Não houve segunda tentativa com outro token ou outro protocolo. O remoto `github` ficou configurado com essa URL. Quem tiver a conta pode enviar com `git push github HEAD:main`.
+
 ## Próximos passos do presidente
 
 1. No PowerShell de administrador: `wsl --install`, reiniciar, e conferir com `wsl -l -v` se a distro está em WSL 2.
-2. Dentro do Ubuntu, instalar o Docker Engine e clonar `https://github.com/VitorM147/autonomous-company-zero-cost`.
+2. Publicar este histórico em `https://github.com/VitorM147/autonomous-company-zero-cost` (`git push github HEAD:main` a partir de um login seu). O push feito daqui falhou com o erro acima. Dentro do Ubuntu, instalar o Docker Engine e clonar esse repositório depois que o `main` existir lá.
 3. Rodar `./scripts/inspect.sh` e `scripts/inspect.ps1` no Windows. Os dois só relatam o que existe.
 4. `./scripts/install.sh` e `./scripts/start.sh`. Abrir http://127.0.0.1:8741 e trocar `COMPANY_OS_OWNER_TOKEN` no `.env`.
 5. `codex login --device-auth` e `claude login`, sem definir chave de API e sem aceitar crédito de uso.
