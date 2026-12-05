@@ -15,7 +15,7 @@ manifest="backups/companyos-${stamp}.manifest.txt"
 {
   echo "stamp=$stamp"
   echo "sql=$sql"
-  find agents squads experiments schemas plugins config docker-compose.yml Dockerfile requirements.txt -type f | sort
+  find agents squads experiments schemas plugins config docker-compose.yml Dockerfile requirements.in requirements.txt -type f | sort
 } > "$manifest"
 if [ "$include_env" -eq 1 ] && [ -f .env ]; then
   cp .env "backups/companyos-${stamp}.env"
